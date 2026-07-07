@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Local model + dataset caches
+out/
+models/
+data/
+*.safetensors
+*.gguf
+
+# IDE
+.vscode/
+.idea/
+
+# Local Claude Code config
+.claude/

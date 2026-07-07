@@ -1,0 +1,24 @@
+# Tiny smoke-test config: 10 hand-written tool-call examples.
+#
+# t-SignSGD steps the latent by ±lr per step. To keep the gradient sign
+# stable (the dataset is tiny so per-example signs are noisy) we set
+# grad_accum = 10 — each optimizer step averages over the entire dataset, so
+# the sign reflects "which way does this dataset want to push this weight"
+# rather than per-example noise. Then we step at lr=0.01 for 100 epochs
+# (1000 micro-steps / 100 optimizer steps), which is enough movement to flip
+# the most-signal-heavy codes without globally destabilising the model.
+base_model: models/Ternary-Bonsai-1.7B-unpacked
+train_jsonl: data/tiny_bfcl.jsonl
+out_dir: out/tiny
+
+epochs: 100
+micro_batch_size: 1
+grad_accum: 10
+max_seq_len: 256
+max_steps: 1000
+
+learning_rate: 1.0e-2
+
+log_every: 50
+save_every: 5000
+seed: 0

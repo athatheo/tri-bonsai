@@ -1,0 +1,22 @@
+# LoTA-QAF SFT on Ternary-Bonsai-1.7B for BFCL-style code/tool-use.
+# Reshape Salesforce/xlam-function-calling-60k into chat turns before training:
+#   - "system" turn declares the available tools (BFCL schema)
+#   - "user" turn carries the natural-language query
+#   - "assistant" turn is the function call (BFCL grader compares this AST)
+base_model: prism-ml/Ternary-Bonsai-1.7B-unpacked
+train_jsonl: data/xlam_bfcl_5k.jsonl
+out_dir: out/bfcl-adapter
+
+epochs: 2
+micro_batch_size: 1
+grad_accum: 8
+max_seq_len: 2048
+
+# t-SignSGD steps are sign-only, so the learning rate is in latent units, not
+# loss units. Anything in [5e-4, 5e-3] is reasonable; 1e-3 is the LoTA-QAF
+# default that worked on Llama-3 and Qwen-2.5.
+learning_rate: 1.0e-3
+
+log_every: 10
+save_every: 200
+seed: 0

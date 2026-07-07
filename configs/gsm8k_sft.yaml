@@ -1,0 +1,31 @@
+# LoTA-QAF SFT for math: Ternary-Bonsai-1.7B on GSM8K (7.5k chain-of-thought).
+#
+# Hyperparameter reasoning:
+#   * grad_accum=16: each optimizer step averages signs over 16 examples,
+#     making the t-SignSGD direction reflect the dataset's *consistent*
+#     gradient, not per-example noise. With 10 examples the prior runs were
+#     too noise-aligned; 7.5k + accum=16 gives the selective behaviour LoTA-QAF
+#     was designed for.
+#   * lr=1e-3 × 400 opt steps = max latent movement 0.4, just below the
+#     τ=0.5 ternarisation threshold. Only positions whose averaged grad sign
+#     is *almost perfectly* consistent over 400 steps will cross threshold and
+#     flip codes — i.e. the math-specific projections.
+#   * max_seq_len=512: GSM8K answers are typically ≤200 tokens; with system
+#     prompt + question + CoT this fits comfortably.
+#   * save every 50 steps so we can pick the best checkpoint if loss starts
+#     to overshoot mid-run.
+base_model: models/Ternary-Bonsai-1.7B-unpacked
+train_jsonl: data/gsm8k_train.jsonl
+out_dir: out/gsm8k-adapter
+
+epochs: 2
+micro_batch_size: 1
+grad_accum: 16
+max_seq_len: 512
+max_steps: 6400
+
+learning_rate: 1.0e-3
+
+log_every: 100
+save_every: 800
+seed: 0

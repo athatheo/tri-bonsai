@@ -1,0 +1,26 @@
+# Gentle re-run after lr=0.01 over-trained (51% codes flipped, loss diverged).
+#
+# Budget: max_steps=300 micro-steps × grad_accum=10 = 30 optimizer steps.
+# At lr=2e-3, max latent movement = 30 × 2e-3 = 0.06 — well below the
+# τ=0.5 threshold for any single weight. Only weights whose gradient sign
+# is *perfectly* consistent across all 30 steps move toward flipping. This
+# is the "tiny number of high-confidence code flips" regime that LoTA-QAF
+# was designed for.
+#
+# We save every 5 optimizer steps so the best checkpoint is recoverable
+# even if the final one starts to overshoot.
+base_model: models/Ternary-Bonsai-1.7B-unpacked
+train_jsonl: data/tiny_bfcl.jsonl
+out_dir: out/tiny-gentle
+
+epochs: 30
+micro_batch_size: 1
+grad_accum: 10
+max_seq_len: 256
+max_steps: 300
+
+learning_rate: 2.0e-3
+
+log_every: 10
+save_every: 50
+seed: 0
